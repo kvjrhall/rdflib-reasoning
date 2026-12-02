@@ -3,14 +3,14 @@
 This repository's [high-level overview of system components](../../README.md#component-overview) is found in the root `README.md`.
 In this document, we dive deeper into each component.
 
-## How to use this document
+## 1. How to use this document
 
 - **Authoritative intended architecture**: This file is the single authoritative description of how the system *should* be structured and behave ("as it should be").
 - **Decision records as history**: Decision records in `docs/dev/decision-records/` capture the rationale and history that led to this architecture. Do not infer the current architecture from a subset of decision records; always treat this document as the baseline.
 - **Code as implementation**: The source code is the authority on how the system *currently* behaves ("as it is"). Where the code and this document disagree, that discrepancy represents design drift to be resolved by code changes, documentation changes, and/or new decision records.
 - **Prospective use cases as planning input**: [prospective-use-cases.md](prospective-use-cases.md) records research-facing aspirations and long-horizon use cases. It MAY motivate architectural additions and roadmap sequencing, but it is not itself authoritative scope and MUST NOT override this architecture, the roadmap, decision records, or source code. This posture is recorded in [DR-029 Prospective Use Cases as Non-Authoritative Planning Input](decision-records/DR-029%20Prospective%20Use%20Cases%20as%20Non-Authoritative%20Planning%20Input.md).
 
-## Agent roles
+## 2. Agent roles
 
 This repository distinguishes two agent types:
 
@@ -18,6 +18,39 @@ This repository distinguishes two agent types:
 - **Development Agent**: A code agent (e.g. Cursor, Claude Code) that accesses design documentation, module documentation, and repository content; modifies code and documentation; and develops code to support the Research Agent and documentation to support itself.
 
 These definitions are summarized from and kept consistent with the root [AGENTS.md](../../AGENTS.md) and [DR-003 Research Agent and Development Agent Terminology](decision-records/DR-003%20Research%20Agent%20and%20Development%20Agent%20Terminology.md), which provide historical context and additional guidance.
+
+## 3. System Features
+
+1. **Structural Elements & Axiomatization** - Encapsulate OWL 2 and related graph-scoped constructs
+    1. Usable by JSON-schema-driven tools (e.g., LangChain Middleware)
+    2. Built-in natural language translation
+    3. Can be extracted from existing graphs (axiomatization)
+    4. Can be used to author graphs in terms of OWL 2 Structural Elements (e.g., akin to [The OWL API Java package](https://github.com/owlcs/owlapi))
+    5. Can be used to traverse existing graphs in terms of *facts* rather than graph edges.
+
+2. **RDFLib Inference** - Reason with Truth Management
+    1. RETE-based Rule Engine directly integrated with RDFLib through the `Store` API
+        1. Supports arbitrary forward-chaining rulesets; materialization control (i.e., silent rules); axiomatic rules (i.e., rules without antecedents)
+        2. Supports user-defined predicates and callbacks from rules
+        3. Flexible contradiction detection & reporting API
+    2. Justification-based Truth Management System (JTMS)
+        1. Support-aware retraction **without** full recomputation of the deduction graph
+        2. Proof reconstruction and explanation
+        3. Contradiction explanation
+    3. Customizable & Built-In Inference Profiles
+        1. OWL 2 RL - Complete coverage of the specification
+        2. RDFS - Complete coverage of the specification
+        3. Profiles can be easily extended, overridden, or created from scratch
+
+3. **LangChain Middleware** - Utilize Ontological Reasoning by Agents
+    1. Skills for ontology extraction and vocabulary selection
+    2. Tools for raw RDF dataset manipulation
+    3. Tools for interacting with structural elements
+    4. Vocabulary & Ontology indexing - BM25, Semantic Search, Reciprocal Rank Fusion (RRF), Contextual embedding
+
+4. vLLM Interoperability Shims - Take advantage of locally / self-hosted models
+    1. Contextual Embedding Interface
+    2. Preservation of reasoning
 
 ## Structural elements and middleware
 
@@ -153,7 +186,7 @@ flowchart LR
 - Traversal output SHOULD have a stable deterministic order so that graph-derived structural representations can be compared, rendered, embedded, and supplied to Research Agents repeatably.
 - Structural rendering SHOULD be distinct from structural traversal. Rendering MAY produce prose, markdown, or other human-readable text from structural elements, but it MUST NOT change the canonical structured payload.
 - Prose and text renderers SHOULD use RDFS labels, vocabulary metadata, CURIEs, and deterministic fallback identifiers so missing labels do not make output unstable.
-- Traversal SHOULD work over RDF graphs containing asserted triples, inferred triples, or both. Inferred triples SHOULD be treated as ordinary graph content for traversal, while derivation, provenance, or proof links MAY be preserved separately when available.
+- Traversal SHOULD work over RDF graphs containing asserted triples, inferred triples, or both. Inferred triples SHOULD be treated as ordinary graph content for traversal.
 - OWL structural traversal and OWL 2 RL inference SHOULD remain adjacent in roadmap planning. The system SHOULD avoid a design where inferred OWL-level facts cannot be lifted into structural representations that the rest of the repository can validate, render, or exchange.
 - See [DR-034 Roadmap Rebalance OWL Substrate Before Inference Middleware](decision-records/DR-034%20Roadmap%20Rebalance%20OWL%20Substrate%20Before%20Inference%20Middleware.md) for the post-`0.4.0` release sequencing that keeps mapping and RL adjacent while treating inferred-content traversal and text representation as residual structural work.
 
