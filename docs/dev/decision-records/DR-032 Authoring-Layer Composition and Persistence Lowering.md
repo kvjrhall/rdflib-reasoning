@@ -2,7 +2,9 @@
 
 ## Status
 
-Accepted
+Superseded by [DR-035 Authoring-Layer Lowering Is Prospective](DR-035%20Authoring-Layer%20Lowering%20Is%20Prospective.md)
+
+DR-035 removes this mechanism from the current intended architecture and retains it as a candidate design. The decision text below is preserved as the design write-up for a later decision.
 
 ## Context
 

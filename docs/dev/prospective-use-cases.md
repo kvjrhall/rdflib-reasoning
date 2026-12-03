@@ -246,6 +246,11 @@ Planning implications:
   constructs.
 - Append-only or time-sliced modeling patterns MAY become important for memory
   and trust workflows.
+- Authoring of nested operands MAY later use typed operand wrappers (`*Ref`),
+  an idempotent `lower()` operation, and bundle validation, as recorded in
+  [DR-032](./decision-records/DR-032%20Authoring-Layer%20Composition%20and%20Persistence%20Lowering.md).
+  [DR-035](./decision-records/DR-035%20Authoring-Layer%20Lowering%20Is%20Prospective.md)
+  keeps that mechanism out of the current architecture.
 
 Planning posture: core post-structural capability, currently expected after OWL
 system integration and graph import/provenance baselines.

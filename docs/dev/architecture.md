@@ -1,6 +1,6 @@
 # System Architecture
 
-This repository's [high-level overview of system components](../../README.md#component-overview) is found in the root `README.md`.
+This repository's [high-level overview of system components](../../README.md#component-packages) is found in the root `README.md`.
 In this document, we dive deeper into each component.
 
 ## 1. How to use this document
@@ -52,6 +52,18 @@ These definitions are summarized from and kept consistent with the root [AGENTS.
     1. Contextual Embedding Interface
     2. Preservation of reasoning
 
+## 4. System Specification
+
+### 4.1. Structural Elements & Axiomatization
+
+### 4.2. RDFLib Inference
+
+### 4.3. Langchain Middleware
+
+### 4.4. vLLM Interoperability Shims
+
+<!-- EVERYTHING PAST HERE NEEDS TO BE REORGANIZED -->
+
 ## Structural elements and middleware
 
 Structural elements describe OWL 2 and related graph-scoped constructs in a way that can be consumed both by middleware and by Research Agents via JSON-schema-driven tools and state.
@@ -64,7 +76,7 @@ Structural elements describe OWL 2 and related graph-scoped constructs in a way 
 - The model hierarchy partitions references into three roles (DR-031):
   - `StructuralElement` axiom heads MUST NOT compose or aggregate other `StructuralElement` instances. Cross-axiom references MUST be expressed only through RDF node-level identity. Cross-axiom traversal is a graph-level helper concern, not an embedding concern.
   - `StructuralFragment` instances MAY be embedded as Pydantic fields on a single owning `StructuralElement`. The fragment's triples are part of the owner's partition; the fragment MUST share the owner's `context` (enforced by a centralized validator on `StructuralElement`).
-  - Node references at the schema boundary MUST use the package-defined annotated RDF aliases (for example `N3IRIRef`, `N3Resource`, `N3Node`, `N3ContextIdentifier`) rather than raw rdflib node classes; raw rdflib node classes remain acceptable for internal non-schema logic. A node reference MAY be carried by a typed Pydantic wrapper (an authoring-layer `*Ref`) that decays to a bare node in `as_triples`; see "Composition layering" below.
+  - Node references at the schema boundary MUST use the package-defined annotated RDF aliases (for example `N3IRIRef`, `N3Resource`, `N3Node`, `N3ContextIdentifier`) rather than raw rdflib node classes; raw rdflib node classes remain acceptable for internal non-schema logic.
 
 ```mermaid
 classDiagram
@@ -132,35 +144,6 @@ flowchart LR
     State --> ToolSurface
 ```
 
-### Composition layering
-
-The axioms package separates the **authoring layer** (agent-facing Pydantic schemas used to compose and interpret axioms) from the **persistence layer** (DR-031 partition-pure `StructuralElement` instances and their `as_triples` projections). The two layers are joined by a mechanical lowering operation and supported by bundle-level validation of operand declarations.
-
-- **Authoring layer.** Operand fields MAY be typed as **operand references** (per-family Pydantic wrappers, working names `DataRangeRef`, `ClassExpressionRef`, `FacetRef`, and similar) carrying a `name: N3Resource` identity plus a `kind` discriminator. Operand fields MAY also be typed as discriminated authoring unions admitting either a `*Ref` or a nested `StructuralElement` body for inline composition.
-- **Persistence layer.** Operands MUST be RDF node identities; `as_triples` MUST remain shallow with respect to other axiom heads per DR-031. The `*Ref` wrappers decay to bare nodes at the RDF and wire boundary; persistence-layer code MUST NOT depend on the `kind` field being present in the graph.
-- **Lowering.** A `lower()` operation rewrites any authoring-layer artifact into a bundle of role-3-only `StructuralElement` instances plus their owned `StructuralFragment` fields. Nested operand bodies are minted as separate partitions; operand slots are rewritten to `*Ref` identities. `lower()` MUST preserve owned-fragment `context` invariants and MUST be idempotent.
-- **Bundle validation.** Every operand identity in a bundle MUST either correspond to a `StructuralElement` declared in the same bundle or be explicitly marked as external by the authoring tool. Cross-bundle and graph-wide resolution remain graph-level helper concerns.
-- **Where operand kind comes from on the wire.** Operand kind is carried by the OWL 2 `Declaration*` axioms already part of the OWL 2 RDF mapping. The authoring layer's `kind` discriminator is a schema-layer type witness, not an additional wire claim.
-
-```mermaid
-flowchart LR
-    subgraph authoring [Authoring layer]
-        Ah["axiom A"]
-        Bbody["nested body B<br/>(StructuralElement)"]
-        Ah -->|"typed operand"| Bbody
-    end
-    subgraph persistence [Persistence layer]
-        Ap["axiom A"]
-        Bref["ref(B)<br/>(N3Resource + kind)"]
-        Bp["axiom B<br/>(separate partition)"]
-        Ap -.->|"node ref"| Bref
-        Bref -.->|"identity"| Bp
-    end
-    authoring -->|"lower()"| persistence
-```
-
-This layering preserves DR-031's persistence invariants while recovering compile-time operand-family discipline at the authoring boundary, so authoring agents and ML/persistence consumers can share a single underlying RDF representation. It is further elaborated in [DR-032 Authoring-Layer Composition and Persistence Lowering](decision-records/DR-032%20Authoring-Layer%20Composition%20and%20Persistence%20Lowering.md).
-
 ### Structural traversal and representation
 
 Structural traversal is the inverse-facing companion to structural-element serialization.
@@ -180,7 +163,7 @@ flowchart LR
 - Traversal over OWL 2 content SHOULD use the local OWL 2 Mapping to RDF specification artifacts and crosswalks as the primary Development Agent-facing references.
 - Traversal is parse-first: success is measured by lifting RDF into mapping-prescribed equivalent structural forms, not by preserving every forward-only packaging used when an ontology was authored.
 - Traversal MUST accept the OWL 2 Mapping to RDF reverse reconstructions even when they differ from a possible forward packaging (for example binary equivalence / same-individual chains, or an ordinary object-property assertion where the forward InverseOf individual-swap encoding was used).
-- Forward-only mapping packagings MUST NOT require dedicated reconstructible `StructuralElement` types. See [DR-033 Intentional Exclusion of Forward-Only OWL 2 Mapping Packaging](decision-records/DR-033%20Intentional%20Exclusion%20of%20Forward-Only%20OWL%202%20Mapping%20Packaging.md) and the searchable catalog in [`rdflib-reasoning-axioms/README.md`](../rdflib-reasoning-axioms/README.md).
+- Forward-only mapping packagings MUST NOT require dedicated reconstructible `StructuralElement` types. See [DR-033 Intentional Exclusion of Forward-Only OWL 2 Mapping Packaging](decision-records/DR-033%20Intentional%20Exclusion%20of%20Forward-Only%20OWL%202%20Mapping%20Packaging.md) and the searchable catalog in [`rdflib-reasoning-axioms/README.md`](../../rdflib-reasoning-axioms/README.md).
 - The default leftover contract is strict: unsupported or unclaimed input triples raise `UnsupportedGraphError` rather than returning a partial structural view. Malformed recognized patterns raise `MalformedGraphError`.
 - Traversal SHOULD also provide an explicit residue policy for inferred-content and import-shaped graphs so callers can drop-and-warn or otherwise skip non-consumed triples instead of always failing closed. That residue policy MUST NOT weaken hard failure for malformed recognized patterns.
 - Traversal output SHOULD have a stable deterministic order so that graph-derived structural representations can be compared, rendered, embedded, and supplied to Research Agents repeatably.
@@ -654,7 +637,9 @@ structural elements, prose, proof objects, and schema-driven payloads.
   text.
 - Middleware MAY eventually expose axiom-authoring tools that let Research
   Agents create supported structural elements directly, validate them, and add
-  their RDF projection to dataset-backed state.
+  their RDF projection to dataset-backed state. Authoring tools create and
+  validate `StructuralElement` values whose operand fields are the bare N3
+  aliases required by DR-031.
 - Axiom-authoring surfaces SHOULD preserve the same boundary discipline as
   dataset tools: schema-visible inputs, explicit validation, recoverable tool
   errors, and thin adapters over internal implementation methods.

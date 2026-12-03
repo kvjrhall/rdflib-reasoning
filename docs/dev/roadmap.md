@@ -63,7 +63,7 @@ This release establishes the minimum coherent platform for graph-backed reasonin
    - Architecture: [RDF Data-Model Enforcement](architecture.md#rdf-data-model-enforcement)
 1. Proof interchange models
    - Implemented: `DirectProof` and related proof payload models provide stable typed proof interchange for baseline notebooks, engine-reconstructed explanations, and future evaluation tooling.
-   - Architecture: [Proof reconstruction and explanation](architecture.md#proof-reconstruction-and-explanation)
+   - Architecture: [Engine event contract and entrypoint](architecture.md#engine-event-contract-and-entrypoint)
 1. Initial proof rendering layer
    - Provide presentation-focused rendering over canonical proof data, with markdown-friendly output as the initial target.
    - Architecture: [Proof rendering](architecture.md#proof-rendering)
@@ -224,7 +224,7 @@ diagnostics through stable typed models.
      reconstructed triple-goal explanations.
    - Keep markdown, Mermaid, and notebook rendering separate from canonical
      proof structures.
-   - Architecture: [Proof reconstruction and explanation](architecture.md#proof-reconstruction-and-explanation)
+   - Architecture: [Engine event contract and entrypoint](architecture.md#engine-event-contract-and-entrypoint)
    - Architecture: [Proof rendering](architecture.md#proof-rendering)
 1. Contradiction diagnostics baseline
    - Provide the dual-channel contradiction diagnostics contract for currently
