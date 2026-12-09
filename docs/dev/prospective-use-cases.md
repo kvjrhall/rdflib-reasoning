@@ -20,16 +20,18 @@ make an earlier feature harder to integrate later.
 
 The current planning implications are:
 
-- Structural traversal and representation are core infrastructure, not merely a
+- Structural traversal (`axiomatize`) is core infrastructure, not merely a
   convenience around OWL 2 serialization.
+- Axiom Rendering (`describe_subgraph`) is the agent-facing prose rendered from
+  those structural elements.
 - OWL 2 RDF mapping and OWL 2 RL inference SHOULD remain adjacent in roadmap
   planning so inferred triples can be lifted back into structural
   representations.
 - Provenance is a cross-cutting concern for graph import, knowledge exchange,
   proof evaluation, and memory-oriented use cases.
 - Remote retrieval, graph embeddings, learned inference layers, backward
-  chaining, LangGraph skill packaging, and subagent packaging SHOULD remain
-  post-core enhancements unless a concrete experiment pulls them forward.
+  chaining, and subagent packaging SHOULD remain post-core enhancements unless
+  a concrete experiment pulls them forward.
 
 ## Use Case Index
 
@@ -39,6 +41,7 @@ The current planning implications are:
 | [Agent Knowledge Exploration](#agent-knowledge-exploration) | Core structural representation driver |
 | [Graph Embeddings](#graph-embeddings) | Post-core research expansion |
 | [RDF Graph Extraction](#rdf-graph-extraction) | Current and continuing middleware driver |
+| [Remote Knowledge Retrieval](#remote-knowledge-retrieval) | Post-core retrieval expansion |
 | [Knowledge Exchange](#knowledge-exchange) | Core post-structural capability |
 | [Deductive Memory](#deductive-memory) | Later memory architecture driver |
 | [Backward-Chaining Inference](#backward-chaining-inference) | Post-core reasoning expansion |
@@ -126,24 +129,27 @@ triples and identifiers. Axiomatization reduces this cognitive load by lifting
 graph content into structured objects that can be serialized, validated, and
 rendered as prose.
 
-### Axiom Traversal
+### Axiom Rendering
 
 Goal: produce an agent-readable description of an ontology or graph.
 
 Procedure:
 
-1. A graph is axiomatized into structured concepts.
+1. A graph is axiomatized with `axiomatize` into structured concepts.
 2. The structured concepts are sorted into a stable order.
-3. Each concept is rendered as text using labels, CURIEs, and deterministic
-   fallback identifiers.
-4. The resulting text is supplied to an agent or another downstream consumer.
+3. `describe_subgraph` renders each concept as text using labels, CURIEs, and
+   deterministic fallback identifiers.
+4. `describe_subgraph` supplies the resulting text to an agent or another
+   downstream consumer.
 
 Planning implications:
 
-- Structural traversal SHOULD be planned as a core capability.
+- Structural traversal (`axiomatize`) SHOULD be planned as a core capability.
+  It is the lift from RDF into structural elements.
+- Axiom Rendering (`describe_subgraph`) SHOULD be planned as the prose. It
+  uses graph labels and vocabulary metadata when available, and stays
+  deterministic when labels are missing.
 - Stable ordering is part of the representation contract, not just formatting.
-- Prose rendering SHOULD use graph labels and vocabulary metadata when
-  available, while remaining deterministic when labels are missing.
 - Traversal SHOULD work over graphs containing inferred triples, even when the
   inference profile is incomplete.
 
@@ -151,8 +157,7 @@ Planning implications:
 
 Graph embeddings use a stable textual representation of a graph or subgraph as
 input to text-oriented embedding, retrieval, or classification systems. This is
-not a near-term core feature, but it depends heavily on structural traversal and
-stable representation.
+not a near-term core feature, but it depends heavily on Axiom Rendering.
 
 ### Graph Representation for Embeddings
 
@@ -170,7 +175,7 @@ Procedure:
 Dependencies:
 
 - Structural traversal over ABox and TBox content
-- Stable text rendering
+- Axiom Rendering for the embedding-ready prose
 - Explicit graph or subgraph selection policy
 - Optional inference over selected graph content
 
@@ -206,7 +211,7 @@ Planning implications:
 
 - Dataset middleware remains a central Research Agent capability.
 - Vocabulary middleware remains important for grounded term selection.
-- Structural traversal and stable text can support extraction by exposing
+- Structural traversal and Axiom Rendering can support extraction by exposing
   relevant background ontology context.
 - Extraction workflows SHOULD remain experimentally controllable through
   middleware composition.
@@ -214,6 +219,48 @@ Planning implications:
 This use case is already represented by the baseline, dataset, and vocabulary
 notebook series. It should continue to inform middleware ergonomics, validation,
 and evaluation.
+
+## Remote Knowledge Retrieval
+
+Remote knowledge retrieval imports RDF from external providers into
+dataset-backed state. It is distinct from vocabulary middleware, which exposes
+pre-indexed local vocabulary definitions for term discovery and validation.
+Retrieval performs remote RDF import and entity resolution, and it depends on
+local graph import and provenance rather than defining a separate import path.
+
+Goal: bring provider RDF and site metadata into a controlled graph with
+inspectable provenance, and resolve entities through an explicit pipeline.
+
+Procedure:
+
+1. Retrieval middleware loads remote RDF into a controlled graph or dataset
+   context.
+2. Imported content carries provenance for origin, import method, and owning
+   context.
+3. Entity resolution identifies the target entities and returns schema-visible
+   outputs.
+4. The caller uses the imported graph through the same dataset session as
+   manual updates and inference.
+
+Planning implications:
+
+- Providers MAY include DBpedia and, later, Wikidata.
+- Retrieval MAY extract structured site metadata such as embedded JSON-LD from
+  HTML pages.
+- Retrieval results SHOULD reuse the graph-import and provenance contracts
+  rather than defining provider-specific import semantics.
+- Provenance and entity-resolution outputs that cross the runtime boundary
+  SHOULD be `GraphBacked` structures rather than ad hoc dictionaries or
+  transport-specific payloads.
+- The entity-resolution pipeline MAY be a sequence of tools or a dedicated
+  subagent with a constrained prompt and structured output. Inputs and outputs
+  stay explicit, inspectable, and controllable for experiments.
+- Retrieval SHOULD be enabled or disabled by inclusion of retrieval middleware,
+  and it SHOULD compose over dataset middleware on the same dataset-session
+  boundary.
+
+Planning posture: post-`1.0.0` expansion after local graph import and
+provenance exist. Roadmap section 15.1 is the delivery track.
 
 ## Knowledge Exchange
 
@@ -238,7 +285,7 @@ Procedure:
 
 Planning implications:
 
-- Knowledge exchange depends on structural traversal and representation.
+- Knowledge exchange depends on structural traversal and Axiom Rendering.
 - Provenance should be modeled as a general capability, not only as remote
   retrieval metadata.
 - Common patterns such as `skos:Concept` and `prov:Derivation` MAY eventually
@@ -319,24 +366,21 @@ work can broaden the evaluation contract.
 
 ## Packaging Experiments
 
-LangGraph skill packaging and subagent packaging are adoption experiments rather
-than monotonic feature milestones. They may improve usability or performance for
-specific workflows, but they may also add overhead, fragmentation, or premature
-abstraction.
+Subagent packaging is an adoption experiment rather than a monotonic feature
+milestone. It may improve usability or performance for specific workflows, and
+it may also add overhead, fragmentation, or premature abstraction. Skills for
+ontology extraction and vocabulary selection are part of release `1.0.0`.
 
 Planning implications:
 
-- Skill packaging MAY be evaluated once a repeated workflow has stable inputs,
-  outputs, and success criteria.
 - Subagent packaging MAY be evaluated for bounded workflows such as retrieval,
   axiom authoring, proof critique, or structural summarization.
-- These experiments SHOULD be measured against concrete use cases before they
-  become committed architecture.
+- The experiment SHOULD be measured against concrete use cases before it
+  becomes committed architecture.
 - Evaluation may result in adoption, partial adoption, or rejection.
 
-Planning posture: post-core or use-case-driven experimental track. These efforts
-SHOULD NOT be treated as required pre-`1.0.0` infrastructure unless a specific
-milestone exposes a measurable need.
+Planning posture: post-core or use-case-driven experimental track for subagent
+packaging.
 
 ## On-Retraction Callbacks
 

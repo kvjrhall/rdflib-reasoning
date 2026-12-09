@@ -4,6 +4,8 @@
 
 Superseded by [DR-007 Proof Model and Derivation Semantics Refinement](DR-007%20Proof%20Model%20and%20Derivation%20Semantics%20Refinement.md)
 
+[DR-036 System Features Target and Roadmap Rebalance](DR-036%20System%20Features%20Target%20and%20Roadmap%20Rebalance.md) narrows the decision bullet that places proof evaluation interfaces in middleware. Proof evaluation is prospective. `DirectProof` reconstruction is unchanged.
+
 ## Context
 
 This repository's initial portfolio-oriented goal is to demonstrate agent-supported inference with inspectable, structured proof artifacts suitable for evaluation.

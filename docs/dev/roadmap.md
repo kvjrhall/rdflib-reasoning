@@ -14,8 +14,8 @@ The key words "MUST", "MUST NOT", "REQUIRED", "SHALL", "SHALL NOT", "SHOULD", "S
 
 - Release planning is intentionally incremental. A later release MAY be re-scoped when implementation feedback, validation work, or design clarification shows that a planned feature is under-specified or too large for the target release.
 - A roadmap item may appear before it has a full architectural section. In that case, the item MUST be treated as planned intent, not fully authorized design.
-- The current pre-`1.0.0` sequencing authority is [DR-034 Roadmap Rebalance OWL Substrate Before Inference Middleware](decision-records/DR-034%20Roadmap%20Rebalance%20OWL%20Substrate%20Before%20Inference%20Middleware.md), which supersedes the release order in [DR-028 Roadmap Rebaseline Toward OWL System Integration](decision-records/DR-028%20Roadmap%20Rebaseline%20Toward%20OWL%20System%20Integration.md) while preserving the OWL system integration rebaseline.
-- After the deductive RDFLib substrate (`0.4.0`), implementation feedback rebalanced the next three releases: complete the OWL 2 RL and structural-axiom substrate first (`0.5.0`), finish inferred-content traversal and text representation next (`0.6.0`), then expose inference through Research Agent middleware (`0.7.0`). OWL 2 RDF mapping and OWL 2 RL remain adjacent; Research Agent-facing inference remains capability-gated middleware after the symbolic substrate is stable.
+- The current pre-`1.0.0` sequencing authority is [DR-036 System Features Target and Roadmap Rebalance](decision-records/DR-036%20System%20Features%20Target%20and%20Roadmap%20Rebalance.md), which supersedes the release sequence and completeness claims in [DR-034 Roadmap Rebalance OWL Substrate Before Inference Middleware](decision-records/DR-034%20Roadmap%20Rebalance%20OWL%20Substrate%20Before%20Inference%20Middleware.md). DR-034 superseded the release order in [DR-028 Roadmap Rebaseline Toward OWL System Integration](decision-records/DR-028%20Roadmap%20Rebaseline%20Toward%20OWL%20System%20Integration.md). The OWL-substrate-before-inference-middleware order is preserved.
+- After the deductive RDFLib substrate (`0.4.0`, production RDFS profile), the sequence is the repository OWL 2 RL profile and structural axioms (`0.5.0`), inferred-content traversal and Axiom Rendering (`0.6.0`), then Research Agent inference middleware (`0.7.0`), then integration, import, and authoring, then specification-complete profiles (`0.11.0`), then the stable core (`1.0.0`). OWL 2 RDF mapping and OWL 2 RL remain adjacent. Research Agent-facing inference remains capability-gated middleware after the symbolic substrate is stable.
 - Prospective use cases are formal planning input, but they do not override this roadmap or the authoritative architecture. This posture is captured in [DR-029 Prospective Use Cases as Non-Authoritative Planning Input](decision-records/DR-029%20Prospective%20Use%20Cases%20as%20Non-Authoritative%20Planning%20Input.md).
 
 The chart below is a *planning sketch* of release ordering and relative scope.
@@ -39,7 +39,8 @@ gantt
     0.8.0 OWL system integration          :         r080, after r070, 45d
     0.9.0 Graph import + provenance       :         r090, after r080, 45d
     0.10.0 Knowledge exchange + authoring :         r100, after r090, 45d
-    1.0.0 Stable core release             :crit,    r1, after r100, 45d
+    0.11.0 Specification-complete profiles :        r110, after r100, 45d
+    1.0.0 Stable core release             :crit,    r1, after r110, 45d
 ```
 
 ## 3. Release `0.1.0`: Reasoning and proof baseline (released)
@@ -54,7 +55,7 @@ This release establishes the minimum coherent platform for graph-backed reasonin
    - Preserve `GraphBacked` and `StructuralElement` as the schema-facing contract between middleware and Research Agents.
    - Architecture: [Structural elements and middleware](architecture.md#structural-elements-and-middleware)
 1. RETE engine add-only baseline
-   - Deliver the supported store integration path, fixed-point update behavior, derivation logging contract, complete informative RDFS entailment rules (`rdfs1`-`rdfs13`), and add-only JTMS-compatible support bookkeeping.
+   - Deliver the supported store integration path, fixed-point update behavior, derivation logging contract, the production RDFS profile, and add-only JTMS-compatible support bookkeeping. Specification-complete informative coverage is `0.11.0`.
    - Architecture: [Engine event contract and entrypoint](architecture.md#engine-event-contract-and-entrypoint)
    - Architecture: [RETE Engine Design](architecture.md#rete-engine-design)
    - Architecture: [Truth Maintenance System (TMS)](architecture.md#truth-maintenance-system-tms)
@@ -76,7 +77,7 @@ This release establishes the minimum coherent platform for graph-backed reasonin
 ### 3.2. Exit criteria
 
 - The engine supports the documented add-only fixed-point flow and derivation logging baseline.
-- The engine provides the complete informative RDFS entailment baseline (`rdfs1`-`rdfs13`) within that add-only flow.
+- The engine provides the production RDFS profile within that add-only flow. Specification-complete informative coverage is `0.11.0`.
 - Proofs can be represented and rendered through stable typed interfaces.
 
 ## 4. Release `0.2.0`: Dataset middleware and experiment foundation (released)
@@ -205,9 +206,10 @@ diagnostics through stable typed models.
    - Preserve the documented event flow from RDFLib store mutation through
      `BatchDispatcher`, `RETEEngine`, and materialization.
    - Architecture: [Engine event contract and entrypoint](architecture.md#engine-event-contract-and-entrypoint)
-1. Complete RDFS deduction baseline
-   - Provide the complete informative RDFS entailment rule set (`rdfs1` through
-     `rdfs13`) and RDF/RDFS axiomatic support needed by the production profile.
+1. Production RDFS deduction baseline
+   - Provide the production RDFS profile and the RDF/RDFS axiomatic support that
+     profile needs. Informative ids absent from `PRODUCTION_RDFS_RULES`
+     (`rdfs4a`, `rdfs4b`, `rdfs6`, `rdfs8`, `rdfs10`, `rdfs13`) are `0.11.0`.
    - Keep production visibility and conformance-oriented testing profiles
      explicit so silent/bootstrap behavior remains inspectable.
    - Architecture: [Engine event contract and entrypoint](architecture.md#engine-event-contract-and-entrypoint)
@@ -241,7 +243,8 @@ diagnostics through stable typed models.
 ### 6.2. Exit criteria
 
 - RDFLib users can create a deductive dataset backed by the reasoning store and
-  observe complete RDFS materialization through ordinary graph mutation.
+  observe production-profile RDFS materialization through ordinary graph mutation.
+  Specification-complete informative coverage is `0.11.0`.
 - Derived facts remain present or are removed according to support validity
   rather than naive event mirroring.
 - Triple-goal explanations and contradiction diagnostics can be reconstructed
@@ -252,7 +255,7 @@ diagnostics through stable typed models.
 
 Priority: highest
 
-This release completes the OWL 2 RL forward-chaining substrate and the
+This release ships the repository's forward-chaining OWL 2 RL profile and the
 RL-relevant OWL 2 RDF mapping / structural-axiom baseline. It is primarily an
 engine and axioms package milestone: Research Agent inference middleware remains
 `0.7.0`.
@@ -277,9 +280,11 @@ ontology headers, `owl:imports`, and the annotation axiom family
      integration (`0.8.0` / `0.9.0`).
    - Architecture: [Structural elements and middleware](architecture.md#structural-elements-and-middleware)
    - Architecture: [Structural traversal and representation](architecture.md#structural-traversal-and-representation)
-1. Complete OWL 2 RL materialization rules
+1. Repository OWL 2 RL materialization profile
    - Implemented: OWL 2 RL triple-producing rule families for the repository's
-     forward-chaining materialization profile.
+     forward-chaining materialization profile. Finite list expansion and the
+     literal-subject conclusions of `dt-type2`, `dt-eq`, and `dt-diff` are
+     `0.11.0`.
    - Preserve RDF data-model enforcement, support bookkeeping, derivation
      logging, and retraction compatibility.
    - Architecture: [RETE Engine Design](architecture.md#rete-engine-design)
@@ -302,8 +307,9 @@ ontology headers, `owl:imports`, and the annotation axiom family
 
 ### 7.2. Exit criteria
 
-- The engine provides complete OWL 2 RL materialization coverage for the
-  repository's forward-chaining OWL 2 RL profile.
+- The engine provides the repository's forward-chaining OWL 2 RL profile.
+  Specification-complete coverage of that profile's list and datatype limits
+  is `0.11.0`.
 - Contradiction-producing OWL 2 RL rules are represented through diagnostics
   rather than synthetic contradiction triples.
 - The RL-relevant structural-axiom / `axiomatize` baseline is documented in the
@@ -340,9 +346,9 @@ deterministic text representation, and compatibility with OWL 2 RL outputs.
 1. Stable ordering and deterministic text representation
    - Preserve stable ordering for traversed structural elements so repeated
      graph traversal produces deterministic structured payloads.
-   - Render structural elements as concise prose using labels, CURIEs, and
-     deterministic fallback identifiers, without changing canonical structured
-     payloads.
+   - Axiom Rendering via `describe_subgraph`: render structural elements as
+     concise prose using labels, CURIEs, and deterministic fallback
+     identifiers, without changing canonical structured payloads.
    - Architecture: [Structural traversal and representation](architecture.md#structural-traversal-and-representation)
 1. OWL structural traversal compatibility
    - Verify that representative inferred OWL 2 RL outputs can be lifted into
@@ -432,12 +438,8 @@ and exchanged through stable interfaces.
 1. Proof and structural representation alignment
    - Ensure proof payloads can refer to triple-level facts and structural
      objects where each representation is natural.
-   - Architecture: [Proof evaluation harness inputs and outputs](architecture.md#proof-evaluation-harness-inputs-and-outputs)
+   - Architecture: [Engine event contract and entrypoint](architecture.md#engine-event-contract-and-entrypoint)
    - Architecture: [OWL system composition](architecture.md#owl-system-composition)
-1. Baseline proof-evaluation workflow support
-   - Deliver or update framework-agnostic proof assessment models and notebook
-     integration as needed for the integrated OWL demos.
-   - Architecture: [Proof evaluation harness](architecture.md#proof-evaluation-harness)
 1. Integration documentation
    - Update README and notebook guidance so users can follow the path from
      RDFLib-level inference to Research Agent-facing OWL system behavior.
@@ -448,8 +450,6 @@ and exchanged through stable interfaces.
   through inference, traversal, proof/explanation, rendering, and stable text.
 - Integrated examples use typed interfaces rather than ad hoc dictionaries or
   raw engine logs at user-facing boundaries.
-- Proof evaluation infrastructure is sufficient for baseline OWL-system demos
-  and remains framework-agnostic at its core.
 
 ## 11. Release `0.9.0`: Graph import and provenance baseline
 
@@ -566,22 +566,52 @@ flowchart LR
 - Knowledge exchange builds on structural traversal, OWL system integration, and
   graph provenance rather than defining a separate interchange path.
 
-## 13. Release `1.0.0`: Stable core infrastructure release
+## 13. Release `0.11.0`: Specification-complete inference profiles
+
+Priority: high
+
+`0.4.0` shipped the production RDFS profile and `0.5.0` shipped the repository's
+forward-chaining OWL 2 RL profile. This release closes the named gap between
+those profiles and specification-complete coverage.
+
+### 13.1. In scope
+
+1. Informative RDFS rules absent from the production profile
+   - Bring `rdfs4a`, `rdfs4b`, `rdfs6`, `rdfs8`, `rdfs10`, and `rdfs13` into
+     the production RDFS profile.
+   - Architecture: [Engine event contract and entrypoint](architecture.md#engine-event-contract-and-entrypoint)
+1. OWL 2 RL profile limits
+   - Finite list expansion.
+   - `dt-type2`, `dt-eq`, and `dt-diff` conclusions rejected under the default
+     RDF 1.1 literal-subject policy.
+   - Architecture: [RETE Engine Design](architecture.md#rete-engine-design)
+   - Architecture: [RDF Data-Model Enforcement](architecture.md#rdf-data-model-enforcement)
+
+### 13.2. Exit criteria
+
+- The production RDFS profile includes the informative rule ids named above.
+- The repository OWL 2 RL profile produces the list and datatype conclusions
+  named above where the OWL 2 RL specification requires them.
+
+## 14. Release `1.0.0`: Stable core infrastructure release
 
 Priority: highest
 
 This release marks the point where the core system works end-to-end. It is not
 the end of the research program; it is the stable infrastructure boundary before
-remote retrieval providers, learned inference layers, packaging experiments,
+remote retrieval providers, learned inference layers, subagent packaging,
 and hybrid query-time inference become primary roadmap concerns.
 
-### 13.1. In scope
+### 14.1. In scope
 
+1. Skills for ontology extraction and vocabulary selection
+   - Deliver skills that cover ontology extraction and vocabulary selection.
+   - Architecture: [LangChain Middleware](architecture.md#43-langchain-middleware)
 1. Core documentation and public tutorial path
-   - Present a coherent public path through RDFLib-level inference, OWL 2 RL
-     materialization, inferred-content structural traversal and text
-     representation, Research Agent inference middleware, graph provenance, and
-     knowledge exchange.
+   - Present a coherent public path through RDFLib-level inference, the
+     shipped and specification-complete OWL 2 RL profiles, inferred-content
+     structural traversal and Axiom Rendering, Research Agent inference
+     middleware, graph provenance, and knowledge exchange.
 1. Release hardening
    - Resolve known architectural drift, update package READMEs, validate
      notebooks that function as public demos, and run repository validation.
@@ -594,29 +624,30 @@ and hybrid query-time inference become primary roadmap concerns.
    - Add Zenodo-oriented citation guidance and repository badges once the
      release workflow and metadata are stable.
 
-### 13.2. Exit criteria
+### 14.2. Exit criteria
 
 - The repository exposes a coherent pre-`1.0.0` core: deductive RDFLib datasets,
-  complete OWL 2 RL materialization, inferred-content structural traversal and
-  text representation, inference middleware, OWL system integration, graph
+  specification-complete OWL 2 RL materialization, inferred-content structural
+  traversal and Axiom Rendering, inference middleware, skills for ontology
+  extraction and vocabulary selection, OWL system integration, graph
   provenance, and knowledge exchange.
 - Public README and notebook guidance describe how to use and evaluate the core
   system.
 - Citation guidance is visible to readers of the repository and release
   artifacts.
 
-### 13.3. Open question
+### 14.3. Open question
 
 - Decide whether repository citation metadata should cite the metapackage
   release, the software family as a whole, or both.
 
-## 14. Post-`1.0.0` enhancements and experimental adoption tracks
+## 15. Post-`1.0.0` enhancements and experimental adoption tracks
 
 The following tracks are intentionally outside the core pre-`1.0.0` roadmap.
 They may be pulled forward only when a concrete experiment shows that doing so
 is necessary and measurable.
 
-### 14.1. Specific remote service retrieval
+### 15.1. Specific remote service retrieval
 
 Remote service retrieval includes DBpedia, Wikidata, JSON-LD-from-web, entity
 resolution, provider-specific ranking, and remote import policy.
@@ -626,21 +657,18 @@ resolution, provider-specific ranking, and remote import policy.
 - Provider-specific retrieval SHOULD remain capability-gated by middleware or
   similarly explicit runtime composition.
 
-### 14.2. LangGraph skills and subagent packaging experiments
+### 15.2. Subagent packaging experiments
 
-LangGraph skill packaging and subagent packaging are non-monotonic adoption
-experiments rather than guaranteed architectural milestones. This planning
-posture is recorded in
+Subagent packaging is a non-monotonic adoption experiment rather than a
+guaranteed architectural milestone. This planning posture is recorded in
 [DR-030 Packaging Experiments as Post-Core Adoption Tracks](decision-records/DR-030%20Packaging%20Experiments%20as%20Post-Core%20Adoption%20Tracks.md).
 
-- Skill packaging MAY be evaluated after repeated workflows have stable inputs,
-  outputs, and evaluation criteria.
 - Subagent packaging MAY be evaluated for bounded workflows such as retrieval,
   axiom authoring, proof critique, or structural summarization.
-- These tracks MAY result in adoption, partial adoption, or rejection depending
-  on measured reliability, latency, token cost, and ergonomics.
+- The experiment MAY result in adoption, partial adoption, or rejection
+  depending on measured reliability, latency, token cost, and ergonomics.
 
-### 14.3. Graph embeddings, GIL datasets, and learned inference layers
+### 15.3. Graph embeddings, GIL datasets, and learned inference layers
 
 Graph embeddings, Graph Inference Layers, closure dataset generation, and
 learned reasoners are post-core research expansions.
@@ -649,7 +677,7 @@ learned reasoners are post-core research expansions.
   representation, complete symbolic closure generation, provenance, and
   evaluation infrastructure.
 
-### 14.4. Backward chaining and hybrid query-time inference
+### 15.4. Backward chaining and hybrid query-time inference
 
 Backward chaining and hybrid query-time inference remain later reasoning
 expansions after the forward-chaining, structural, and exchange layers are
@@ -658,7 +686,7 @@ stable.
 - Hybrid inference SHOULD preserve the explicit proof, provenance, and
   capability-gating contracts established by the core roadmap.
 
-## 15. Release review rules
+## 16. Release review rules
 
 - Development Agents SHOULD consult this roadmap when estimating scope, selecting the next feature to implement, or deciding whether a task belongs in the current release.
 - Development Agents MUST verify that this roadmap remains accurate before closing a substantial feature task that changes Python behavior, middleware capability boundaries, release scope, or architectural assumptions.
