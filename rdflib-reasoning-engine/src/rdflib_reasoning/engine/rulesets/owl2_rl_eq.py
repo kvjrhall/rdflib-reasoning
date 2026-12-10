@@ -55,6 +55,7 @@ OWL2_RL_EQ_RULES: tuple[Rule, ...] = (
                 pattern=TriplePattern(subject=P, predicate=OWL.sameAs, object=P)
             ),
         ),
+        silent=True,
     ),
     Rule(
         id=owl2_rl_rule_id("eq-ref"),
@@ -72,6 +73,7 @@ OWL2_RL_EQ_RULES: tuple[Rule, ...] = (
                 pattern=TriplePattern(subject=_O, predicate=OWL.sameAs, object=_O)
             ),
         ),
+        silent=True,
     ),
     Rule(
         id=owl2_rl_rule_id("eq-sym"),

@@ -26,7 +26,6 @@ Development Agents maintain this package and its Development Agent-facing docume
   - `RDF vocabulary middleware`
   - `Continuation guard middleware`
   - `Inference middleware`
-  - `Proof evaluation harness`
   - `Proof rendering`
 - Treat [`docs/dev/roadmap.md`](../docs/dev/roadmap.md) as the authoritative release and priority plan for substantial middleware work.
 - Treat [`docs/dev/decision-records/DR-003 Research Agent and Development Agent Terminology.md`](../docs/dev/decision-records/DR-003%20Research%20Agent%20and%20Development%20Agent%20Terminology.md) as the authoritative rule set for role terminology and visibility boundaries.
