@@ -47,3 +47,7 @@ What did I explicitly do to set all of this up?
 6. Iterate on restrictions to prevent Development Agents (i.e., Claude Code / Cursor) from using `example-chats` as content ([EXAMPLE-002 Exclude Example Chats.md](../example-chats/EXAMPLE-002%20Exclude%20example%20chats.md))
 7. Clarify the distinct agent roles: use **Research Agent** and **Development Agent** as defined in the root [AGENTS.md](../../AGENTS.md) (see [DR-003](decision-records/DR-003%20Research%20Agent%20and%20Development%20Agent%20Terminology.md)).
 8. Performed another pass at ensuring maintenance of `architecture.md` / decision records remain consistent. Humans may review transcript [EXAMPLE-004 Architecture Document](../example-chats/EXAMPLE-004%20Architecture%20Document.md) for details of the process.
+
+## Optional reading: skill-library design
+
+[Designing skills](./designing-skills.md) is a human-readable report on how to judge Agent Skills in isolation, inside a library, beside the skill ecosystem, in wording that stays valid when neighbors are absent, and on the hosts and applications that run them. It is optional reading when a Development Agent is assessing a skill set. The report stands on external skill-library practice; it is not a product inventory for this repository.
