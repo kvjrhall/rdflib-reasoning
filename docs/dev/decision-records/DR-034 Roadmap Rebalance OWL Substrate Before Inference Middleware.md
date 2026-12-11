@@ -2,7 +2,9 @@
 
 ## Status
 
-Accepted
+Superseded by [DR-036 System Features Target and Roadmap Rebalance](DR-036%20System%20Features%20Target%20and%20Roadmap%20Rebalance.md)
+
+DR-036 replaces the release sequence and the completeness claims for `0.4.0` and `0.5.0`. The OWL-substrate-before-inference-middleware order is preserved.
 
 ## Context
 

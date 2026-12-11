@@ -16,7 +16,6 @@ not runtime callers of this package.
   - `Structural elements and middleware`
   - `Schema-facing RDF boundary models`
   - `Engine event contract and entrypoint`
-  - `Proof evaluation harness`
   - `Proof rendering`
   - `RETE Engine Design`
 - Treat [`docs/dev/roadmap.md`](../docs/dev/roadmap.md) as the authoritative
